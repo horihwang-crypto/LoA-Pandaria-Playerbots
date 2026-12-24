@@ -72,6 +72,19 @@ namespace
             { "Knights of the Ebon Blade", "\xEC\xB9\xA0\xED\x9D\x91\xEC\x9D\x98\x20\xEA\xB8\xB0\xEC\x82\xAC\xEB\x8B\xA8" }, // Knights of the Ebon Blade
             { "The Sons of Hodir", "\xED\x98\xB8\xEB\x94\x94\xEB\xA5\xB4\xEC\x9D\x98\x20\xED\x9B\x84\xEC\x98\x88" }, // The Sons of Hodir
             { "The Wyrmrest Accord", "\xEA\xB3\xA0\xEB\xA3\xA1\xEC\x89\xBC\xED\x84\xB0\x20\xEC\x82\xAC\xEC\x9B\x90\x20\xEC\x9A\xA9\xEA\xB5\xB0\xEB\x8B\xA8" }, // The Wyrmrest Accord
+            { "The Golden Lotus", "\xED\x99\xA9\xEA\xB8\x88\x20\xEC\x97\xB0\xEA\xBD\x83" }, // The Golden Lotus
+            { "Shado-Pan", "\xEC\x9D\x8C\xEC\x98\x81\xED\x8C\x8C" }, // Shado-Pan
+            { "The Klaxxi", "\xED\x81\xB4\xEB\x9D\xBD\xEC\x8B\x9C" }, // The Klaxxi
+            { "Order of the Cloud Serpent", "\xEC\x9A\xB4\xEB\xA3\xA1\xEB\x8B\xA8" }, // Order of the Cloud Serpent
+            { "The August Celestials", "\xEC\x9C\x84\xEB\x8C\x80\xED\x95\x9C\x20\xEC\xB2\x9C\xEC\x8B\xA0\xED\x9A\x8C" }, // The August Celestials
+            { "The Tillers", "\xEB\x86\x8D\xEC\x82\xAC\xEA\xBE\xBC\x20\xEC\x97\xB0\xED\x95\xA9" }, // The Tillers
+            { "The Lorewalkers", "\xEC\xA0\x84\xEC\x8A\xB9\xEC\xA7\x80\xEA\xB8\xB0" }, // The Lorewalkers
+            { "The Anglers", "\xEA\xB0\x95\xED\x83\x9C\xEA\xB3\xB5" }, // The Anglers
+            { "Dominance Offensive", "\xEC\xA7\x80\xEB\xB0\xB0\xEB\xA0\xB9\x20\xEC\x84\xA0\xEB\xB4\x89\xEB\x8C\x80" }, // Dominance Offensive
+            { "Operation: Shieldwall", "\xEC\xB2\xA0\xEB\xB2\xBD\xEB\xB0\xA9\xED\x8C\xA8\x20\xEC\x9E\x91\xEC\xA0\x84\xEB\x8C\x80" }, // Operation: Shieldwall
+            { "Kirin Tor Offensive", "\xED\x82\xA4\xEB\xA6\xB0\x20\xED\x86\xA0\x20\xEC\x84\xA0\xEB\xB4\x89\xEB\x8C\x80" }, // Kirin Tor Offensive
+            { "Sunreaver Onslaught", "\xEC\x84\xA0\xEB\xA6\xAC\xEB\xB2\x84\x20\xEB\x8F\x8C\xEA\xB2\xA9\xEB\x8C\x80" }, // Sunreaver Onslaught
+            { "Emperor Shaohao", "\xED\x99\xA9\xEC\xA0\x9C\x20\xEC\x83\xA4\xEC\x98\xA4\xED\x95\x98\xEC\x98\xA4" }, // Emperor Shaohao
         };
         auto it = kKo.find(en);
         return it != kKo.end() ? std::string(it->second) : en;
@@ -133,6 +146,14 @@ namespace
             { "Forge of Souls", "\xEC\x98\x81\xED\x98\xBC\xEC\x9D\x98\x20\xEC\xA0\x9C\xEB\xA0\xA8\xEC\x86\x8C" }, // Forge of Souls
             { "Pit of Saron", "\xEC\x82\xAC\xEB\xA1\xA0\xEC\x9D\x98\x20\xEA\xB5\xAC\xEB\x8D\xA9\xEC\x9D\xB4" }, // Pit of Saron
             { "Halls of Reflection", "\xED\x88\xAC\xEC\x98\x81\xEC\x9D\x98\x20\xEC\xA0\x84\xEB\x8B\xB9" }, // Halls of Reflection
+            { "Temple of the Jade Serpent", "\xEC\x98\xA5\xEB\xA3\xA1\xEC\x82\xAC" }, // Temple of the Jade Serpent
+            { "Stormstout Brewery", "\xEC\x8A\xA4\xED\x86\xB0\xEC\x8A\xA4\xED\x83\x80\xEC\x9A\xB0\xED\x8A\xB8\x20\xEC\x96\x91\xEC\xA1\xB0\xEC\x9E\xA5" }, // Stormstout Brewery
+            { "Shado-Pan Monastery", "\xEC\x9D\x8C\xEC\x98\x81\xED\x8C\x8C\x20\xEC\x88\x98\xEB\x8F\x84\xEC\x9B\x90" }, // Shado-Pan Monastery
+            { "Mogu'shan Palace", "\xEB\xAA\xA8\xEA\xB5\xAC\xEC\x83\xA8\x20\xEA\xB6\x81\xEC\xA0\x84" }, // Mogu'shan Palace
+            { "Gate of the Setting Sun", "\xEC\x84\x9D\xEC\x96\x91\xEB\xAC\xB8" }, // Gate of the Setting Sun
+            { "Siege of Niuzao Temple", "\xEB\x8B\x88\xEC\x9A\xB0\xEC\xA7\x9C\xEC\x98\xA4\x20\xEC\x82\xAC\xEC\x9B\x90\x20\xEA\xB3\xB5\xEC\x84\xB1\xEC\xA0\x84\xED\x88\xAC" }, // Siege of Niuzao Temple
+            { "Scarlet Halls", "\xEB\xB6\x89\xEC\x9D\x80\xEC\x8B\xAD\xEC\x9E\x90\xEA\xB5\xB0\x20\xEC\xA0\x84\xEB\x8B\xB9" }, // Scarlet Halls
+            { "Scarlet Monastery (Heroic)", "\xEB\xB6\x89\xEC\x9D\x80\xEC\x8B\xAD\xEC\x9E\x90\xEA\xB5\xB0\x20\xEC\x88\x98\xEB\x8F\x84\xEC\x9B\x90\x20\x28\xEC\x98\x81\xEC\x9B\x85\x29" }, // Scarlet Monastery (Heroic)
         };
         auto it = kKo.find(en);
         return it != kKo.end() ? std::string(it->second) : en;
@@ -285,6 +306,20 @@ void SuggestWhatToDoAction::grindReputation()
         factions["Knights of the Ebon Blade"] = 77;
         factions["The Sons of Hodir"] = 78;
         factions["The Wyrmrest Accord"] = 77;
+
+        factions["The Golden Lotus"] = 85;
+        factions["Shado-Pan"] = 87;
+        factions["The Klaxxi"] = 89;
+        factions["Order of the Cloud Serpent"] = 85;
+        factions["The August Celestials"] = 90;
+        factions["The Tillers"] = 85;
+        factions["The Lorewalkers"] = 85;
+        factions["The Anglers"] = 85;
+        factions["Dominance Offensive"] = 90;
+        factions["Operation: Shieldwall"] = 90;
+        factions["Kirin Tor Offensive"] = 90;
+        factions["Sunreaver Onslaught"] = 90;
+        factions["Emperor Shaohao"] = 90;
     }
 
     std::vector<std::string> levels;
@@ -417,6 +452,15 @@ bool SuggestDungeonAction::Execute(Event /*event*/)
         instances["Forge of Souls"] = 80;
         instances["Pit of Saron"] = 80;
         instances["Halls of Reflection"] = 80;
+
+        instances["Temple of the Jade Serpent"] = 85;
+        instances["Stormstout Brewery"] = 85;
+        instances["Shado-Pan Monastery"] = 87;
+        instances["Mogu'shan Palace"] = 87;
+        instances["Gate of the Setting Sun"] = 88;
+        instances["Siege of Niuzao Temple"] = 88;
+        instances["Scarlet Halls"] = 90;
+        instances["Scarlet Monastery (Heroic)"] = 90;
     }
 
     std::vector<std::string> allowedInstances;
