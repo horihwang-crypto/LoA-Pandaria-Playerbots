@@ -413,6 +413,11 @@ std::string const ChatHelper::FormatQuest(Quest const* quest)
     std::ostringstream out;
     std::string questTitle = quest->GetLogTitle();
 
+    LocaleConstant localeConstant = sWorld->GetDefaultDbcLocale();
+    if (localeConstant != LOCALE_enUS)
+        if (QuestTemplateLocale const* localeData = sObjectMgr->GetQuestLocale(quest->GetQuestId()))
+            ObjectMgr::GetLocaleString(localeData->LogTitle, localeConstant, questTitle);
+
     out << "|cFFFFFF00|Hquest:" << quest->GetQuestId() << ':' << quest->GetQuestLevel() << "|h[" << questTitle << "]|h|r";
     return out.str();
 }
