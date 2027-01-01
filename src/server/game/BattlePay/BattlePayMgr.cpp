@@ -847,10 +847,10 @@ void BattlePayMgr::SendBattlePayDistributionUpdate(WorldSession* session, uint32
     std::string description = product->Description;
     LocaleConstant localeConstant = session->GetSessionDbLocaleIndex();
     if (localeConstant != LOCALE_enUS)
-        if (BattlePayShopEntryLocale const* locEntry = GetShopEntryLocale(product->Id))
+        if (BattlePayProductLocale const* locProd = GetProductLocale(product->Id))
         {
-            ObjectMgr::GetLocaleString(locEntry->Title, localeConstant, title);
-            ObjectMgr::GetLocaleString(locEntry->Description, localeConstant, description);
+            ObjectMgr::GetLocaleString(locProd->Title, localeConstant, title);
+            ObjectMgr::GetLocaleString(locProd->Description, localeConstant, description);
         }
 
     WorldPacket data(SMSG_BATTLE_PAY_DISTRIBUTION_UPDATE);

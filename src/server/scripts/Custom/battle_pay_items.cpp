@@ -121,10 +121,22 @@ namespace
     {
         if (player->IsInCombat() || player->InArena() || player->InBattleground())
         {
-            player->GetSession()->SendNotification("You may not use this token whilst you are in combat or present in an arena or battleground.");
+            player->GetSession()->SendNotification("전투 중이거나 투기장 또는 전장에서는 이 아이템을 사용할 수 없습니다.");
             return false;
         }
         return true;
+    }
+
+    char const* BattlePayCurrencyName(uint32 currencyId)
+    {
+        switch (currencyId)
+        {
+            case CURRENCY_TYPE_HONOR_POINTS:    return "명예 점수";
+            case CURRENCY_TYPE_JUSTICE_POINTS:  return "정의 점수";
+            case CURRENCY_TYPE_VALOR_POINTS:    return "용맹 점수";
+            case CURRENCY_TYPE_CONQUEST_POINTS: return "정복 점수";
+            default:                            return "화폐";
+        }
     }
 
     void BattlePaySendText(Player* player, char const* text)
@@ -161,7 +173,7 @@ public:
 
         if (!player->HasItemCount(item->GetEntry(), 1, true))
         {
-            BattlePaySendText(player, "You do not have the necessary token.");
+            BattlePaySendText(player, "필요한 토큰을 보유하고 있지 않습니다.");
             return true;
         }
 
@@ -175,7 +187,7 @@ public:
         uint32 totalCap = BattlePayCurrencyTotalCap(currency);
         if (totalCap && player->GetCurrency(CurrencyId, false) + count > totalCap)
         {
-            BattlePaySendText(player, "You can not hold that many more points of this currency. The token was not used.");
+            BattlePaySendText(player, "이 화폐의 최대 보유 한도를 초과하여 사용할 수 없습니다. 토큰은 소모되지 않았습니다.");
             return true;
         }
 
@@ -183,7 +195,7 @@ public:
         player->DestroyItemCount(item->GetEntry(), 1, true);
 
         std::ostringstream msg;
-        msg << "Thanks for supporting the project, you just received " << Amount << " " << currency->Name << ".";
+        msg << "후원해 주셔서 감사합니다! " << BattlePayCurrencyName(CurrencyId) << " " << Amount << "점을 받았습니다.";
         BattlePaySendText(player, msg.str().c_str());
         player->SaveToDB();
         return true;
@@ -204,7 +216,7 @@ public:
 
         if (!player->HasItemCount(item->GetEntry(), 1, true))
         {
-            BattlePaySendText(player, "You do not have the necessary token.");
+            BattlePaySendText(player, "필요한 토큰을 보유하고 있지 않습니다.");
             return true;
         }
 
@@ -212,14 +224,14 @@ public:
         // and refuses (with the client error) instead of clamping.
         if (!player->ModifyMoney(Gold))
         {
-            BattlePaySendText(player, "Maximum allowed gold limit exceeded.");
+            BattlePaySendText(player, "최대 골드 보유 한도를 초과했습니다.");
             return true;
         }
 
         player->DestroyItemCount(item->GetEntry(), 1, true);
 
         std::ostringstream msg;
-        msg << "Thanks for supporting the project, you just received " << Gold / GOLD << " gold.";
+        msg << "후원해 주셔서 감사합니다! " << Gold / GOLD << " 골드를 받았습니다.";
         BattlePaySendText(player, msg.str().c_str());
         player->SaveToDB();
         return true;
@@ -242,19 +254,19 @@ public:
 
         if (Level <= player->GetLevel())
         {
-            BattlePaySendText(player, "Your current character level is too high.");
+            BattlePaySendText(player, "현재 캐릭터 레벨이 이미 목표 레벨 이상입니다.");
             return true;
         }
 
         if (Level > sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
         {
-            BattlePaySendText(player, "This level is not available on this realm.");
+            BattlePaySendText(player, "이 서버에서는 사용할 수 없는 레벨입니다.");
             return true;
         }
 
         if (!player->HasItemCount(item->GetEntry(), 1, true))
         {
-            BattlePaySendText(player, "You do not have the necessary token.");
+            BattlePaySendText(player, "필요한 토큰을 보유하고 있지 않습니다.");
             return true;
         }
 
@@ -264,7 +276,7 @@ public:
         player->DestroyItemCount(item->GetEntry(), 1, true);
 
         std::ostringstream msg;
-        msg << "Thanks for supporting the project, your character is now level " << uint32(Level) << ".";
+        msg << "후원해 주셔서 감사합니다! 캐릭터가 " << uint32(Level) << "레벨이 되었습니다.";
         BattlePaySendText(player, msg.str().c_str());
         player->SaveToDB();
         return true;
@@ -289,19 +301,19 @@ public:
 
         if (player->HasAtLoginFlag(AtLoginFlags(AT_LOGIN_RENAME | AT_LOGIN_CUSTOMIZE | AT_LOGIN_CHANGE_FACTION | AT_LOGIN_CHANGE_RACE)))
         {
-            BattlePaySendText(player, "You have already activated a character service. Log out to the character screen to use it first.");
+            BattlePaySendText(player, "이미 활성화된 캐릭터 서비스가 있습니다. 캐릭터 선택 화면으로 나가 먼저 사용해 주세요.");
             return true;
         }
 
         if (!player->HasItemCount(item->GetEntry(), 1, true))
         {
-            BattlePaySendText(player, "You do not have the necessary token.");
+            BattlePaySendText(player, "필요한 토큰을 보유하고 있지 않습니다.");
             return true;
         }
 
         player->SetAtLoginFlag(FlagAtLogin);
         player->DestroyItemCount(item->GetEntry(), 1, true);
-        BattlePaySendText(player, "Thanks for supporting the project, you have just activated the function to change your character. Please log out to the character screen to use it.");
+        BattlePaySendText(player, "후원해 주셔서 감사합니다! 캐릭터 변경 서비스가 활성화되었습니다. 캐릭터 선택 화면으로 나가 이용해 주세요.");
         player->SaveToDB();
         return true;
     }
@@ -325,7 +337,7 @@ public:
             if (player->HasSkill(prof.Skill))
                 player->ADD_GOSSIP_ITEM_DB(BP_GOSSIP_MENU_PROFESSIONS, prof.GossipOption, GOSSIP_SENDER_MAIN, prof.Skill);
 
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Transparent:28|t Close", GOSSIP_SENDER_MAIN, BP_GOSSIP_ACTION_CLOSE);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Transparent:28|t 닫기", GOSSIP_SENDER_MAIN, BP_GOSSIP_ACTION_CLOSE);
         SendGossipMenuFor(player, Full ? BP_NPC_TEXT_PROFESSION : BP_NPC_TEXT_PROFESSION_SMALL, item->GetGUID());
         return true;
     }
@@ -343,7 +355,7 @@ public:
         BattlePayProfession const* prof = GetBattlePayProfession(action);
         if (!prof || !player->HasSkill(prof->Skill) || !player->HasItemCount(item->GetEntry(), 1, true))
         {
-            BattlePaySendText(player, "An error has occurred.");
+            BattlePaySendText(player, "오류가 발생했습니다.");
             player->CastSpell(player, BP_SPELL_ERROR_STUN, true);
             CloseGossipMenuFor(player);
             return;
@@ -355,7 +367,7 @@ public:
             // alex:359-464: only when the 600 rank is not known yet; fishing is set straight to 600.
             if (player->HasSpell(prof->Spell600))
             {
-                BattlePaySendText(player, "An error has occurred.");
+                BattlePaySendText(player, "이미 해당 전문기술의 최고 등급(600)을 배운 상태입니다.");
                 player->CastSpell(player, BP_SPELL_ERROR_STUN, true);
                 CloseGossipMenuFor(player);
                 return;
@@ -380,7 +392,7 @@ public:
         }
 
         player->DestroyItemCount(item->GetEntry(), 1, true);
-        BattlePaySendText(player, "Thanks for supporting the project!");
+        BattlePaySendText(player, "후원해 주셔서 감사합니다! 전문기술 강화가 완료되었습니다.");
 
         std::ostringstream infoSkill;
         infoSkill << "Skill: " << prof->Skill << " Value: " << newValue;
