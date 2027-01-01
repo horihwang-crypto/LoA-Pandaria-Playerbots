@@ -1,0 +1,299 @@
+/*
+ * Custom Item Upgrade & Legacy Legendary Awakening System
+ * - 190001: Scroll of Item Upgrade (+1 stage, free of Valor)
+ * - 190002: Scroll of Max Item Upgrade (6/6, free of Valor)
+ * - 190003: Scroll of Legendary Awakening (Legacy -> ilvl 600 Awakened)
+ */
+
+#include "ScriptMgr.h"
+#include "Chat.h"
+#include "DB2Stores.h"
+#include "Item.h"
+#include "ObjectMgr.h"
+#include "Player.h"
+#include "Spell.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "World.h"
+#include "WorldSession.h"
+#include <sstream>
+#include <unordered_map>
+
+namespace
+{
+    static const std::unordered_map<uint32, uint32> LegacyToAwakenedMap =
+    {
+        { 17182, 190101 }, // Sulfuras, Hand of Ragnaros
+        { 19019, 190102 }, // Thunderfury, Blessed Blade of the Windseeker
+        { 22589, 190103 }, // Atiesh (Mage)
+        { 22630, 190104 }, // Atiesh (Warlock)
+        { 22631, 190105 }, // Atiesh (Priest)
+        { 22632, 190106 }, // Atiesh (Druid)
+        { 32837, 190107 }, // Warglaive of Azzinoth (Main Hand)
+        { 32838, 190108 }, // Warglaive of Azzinoth (Off Hand)
+        { 34334, 190109 }, // Thori'dal, the Stars' Fury
+        { 46017, 190110 }, // Val'anyr, Hammer of Ancient Kings
+        { 49623, 190111 }, // Shadowmourne
+        { 71086, 190112 }, // Dragonwrath, Tarecgosa's Rest
+        { 77949, 190113 }, // Golad, Twilight of Aspects
+        { 77950, 190114 }, // Tiriosh, Nightmare of Ages
+    };
+
+    void ReleaseItemUseLock(Player* player, uint32 spellId)
+    {
+        if (!player || !spellId)
+            return;
+
+        if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId))
+            Spell::SendCastResult(player, spellInfo, 0, SPELL_FAILED_DONT_REPORT);
+    }
+
+    std::string BuildItemLink(Player* player, Item const* item, uint32 overrideEntry = 0)
+    {
+        uint32 entry = overrideEntry ? overrideEntry : item->GetEntry();
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+        if (!proto)
+            return "";
+
+        std::string name = proto->Name1;
+        int32 locale = player->GetSession()->GetSessionDbLocaleIndex();
+        if (locale >= 0)
+            if (ItemLocale const* loc = sObjectMgr->GetItemLocale(entry))
+                ObjectMgr::GetLocaleStringOld(loc->Name, locale, name);
+
+        uint32 color = proto->Quality < MAX_ITEM_QUALITY ? ItemQualityColors[proto->Quality] : 0xffffffff;
+        std::ostringstream oss;
+        oss << "|c" << std::hex << color << "|Hitem:" << std::dec << entry << ":0:0:0:0:0:0:0:"
+            << uint32(player->GetLevel()) << ":0:0:0|h[" << name << "]|h|r";
+        return oss.str();
+    }
+
+    uint32 GetUpgradeStepIndex(uint32 upgradeId, uint32 baseUpgradeId)
+    {
+        ItemUpgradeEntry const* cur = sItemUpgradeStore.LookupEntry(baseUpgradeId);
+        uint32 step = 0;
+        while (cur && step < 32)
+        {
+            if (cur->ID == upgradeId)
+                return step;
+            cur = GetNextItemUpgradeEntry(cur->ID);
+            ++step;
+        }
+        return 0;
+    }
+
+    bool CanUseScrollNow(Player* player, uint32 scrollSpellId)
+    {
+        if (player->IsInCombat() || player->InArena() || player->InBattleground())
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 전투 중이거나 전장/투기장에서는 사용할 수 없습니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return false;
+        }
+        return true;
+    }
+
+    Item* ValidateTargetItem(Player* player, Item* scrollItem, uint32 scrollSpellId, SpellCastTargets const& targets)
+    {
+        Item* target = targets.GetItemTarget();
+        if (!target)
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 강화할 장비를 선택해 주세요.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return nullptr;
+        }
+
+        if (target == scrollItem || player->GetItemByGuid(target->GetGUID()) != target)
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 보유 중인 유효한 장비만 선택할 수 있습니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return nullptr;
+        }
+
+        return target;
+    }
+
+    void ApplyCustomItemUpgrade(Player* player, Item* targetItem, ItemUpgradeEntry const* nextEntry)
+    {
+        if (targetItem->IsEquipped() && !targetItem->IsBroken())
+        {
+            player->_ApplyItemBonuses(targetItem, targetItem->GetSlot(), false);
+            player->ApplyItemEquipSpell(targetItem, false);
+            player->ApplyEnchantment(targetItem, false);
+        }
+
+        targetItem->SetDynamicModifier(ITEM_MODIFIER_INDEX_UPGRADE, nextEntry->ID, player);
+        targetItem->OverrideItemLevel(player->GetItemLevel(targetItem));
+        targetItem->SetState(ITEM_CHANGED, player);
+
+        if (targetItem->IsEquipped() && !targetItem->IsBroken())
+        {
+            player->_ApplyItemBonuses(targetItem, targetItem->GetSlot(), true);
+            player->ApplyItemEquipSpell(targetItem, true);
+            player->ApplyEnchantment(targetItem, true);
+        }
+
+        targetItem->ClearSoulboundTradeable(player);
+        player->GetSession()->SendItemUpgradeResult(true);
+    }
+
+    bool HandleUpgradeScrollUse(Player* player, Item* scrollItem, SpellCastTargets const& targets, bool toMax)
+    {
+        uint32 scrollSpellId = scrollItem->GetTemplate()->Spells[0].SpellId;
+
+        if (!CanUseScrollNow(player, scrollSpellId))
+            return true;
+
+        Item* target = ValidateTargetItem(player, scrollItem, scrollSpellId, targets);
+        if (!target)
+            return true;
+
+        uint32 baseUpgradeId = GetUpgradeId(target->GetEntry());
+        if (!baseUpgradeId || !sItemUpgradeStore.LookupEntry(baseUpgradeId))
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 업그레이드할 수 없는 아이템입니다. (고급 이상 착용 장비 전용, 계승품/셔츠/휘장 제외)");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        uint32 curUpgradeId = target->GetDynamicUInt32Value(ITEM_DYNAMIC_MODIFIERS, ITEM_MODIFIER_INDEX_UPGRADE);
+        if (!curUpgradeId)
+            curUpgradeId = baseUpgradeId;
+        else if (sWorld->getBoolConfig(CONFIG_CUSTOM_ITEM_UPGRADE_ALL_ENABLE))
+            curUpgradeId = MapUpgradeIdToCustomPath(curUpgradeId, baseUpgradeId);
+
+        ItemUpgradeEntry const* targetEntry = toMax
+            ? GetMaxItemUpgradeEntry(curUpgradeId)
+            : GetNextItemUpgradeEntry(curUpgradeId);
+
+        if (!targetEntry || targetEntry->ID == curUpgradeId)
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffffff00[장비 강화]|r 이미 최대 업그레이드 단계에 도달한 장비입니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        ApplyCustomItemUpgrade(player, target, targetEntry);
+
+        uint32 consumeCount = 1;
+        player->DestroyItemCount(scrollItem, consumeCount, true);
+        player->SaveToDB();
+
+        uint32 stepNow = GetUpgradeStepIndex(targetEntry->ID, baseUpgradeId);
+        uint32 maxStep = 0;
+        if (ItemUpgradeEntry const* maxEntry = GetMaxItemUpgradeEntry(baseUpgradeId))
+            maxStep = GetUpgradeStepIndex(maxEntry->ID, baseUpgradeId);
+
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cff00ff00[장비 강화]|r %s 강화 성공! (%u/%u 단계, 아이템 레벨 +%u)",
+            BuildItemLink(player, target).c_str(),
+            stepNow,
+            maxStep,
+            targetEntry->ItemLevelBonus);
+
+        ReleaseItemUseLock(player, scrollSpellId);
+        return true;
+    }
+}
+
+class item_scroll_upgrade_1 : public ItemScript
+{
+public:
+    item_scroll_upgrade_1() : ItemScript("item_scroll_upgrade_1") { }
+
+    bool OnUse(Player* player, Item* item, SpellCastTargets const& targets) override
+    {
+        return HandleUpgradeScrollUse(player, item, targets, false);
+    }
+};
+
+class item_scroll_upgrade_max : public ItemScript
+{
+public:
+    item_scroll_upgrade_max() : ItemScript("item_scroll_upgrade_max") { }
+
+    bool OnUse(Player* player, Item* item, SpellCastTargets const& targets) override
+    {
+        return HandleUpgradeScrollUse(player, item, targets, true);
+    }
+};
+
+class item_scroll_awaken_legendary : public ItemScript
+{
+public:
+    item_scroll_awaken_legendary() : ItemScript("item_scroll_awaken_legendary") { }
+
+    bool OnUse(Player* player, Item* item, SpellCastTargets const& targets) override
+    {
+        uint32 scrollSpellId = item->GetTemplate()->Spells[0].SpellId;
+
+        if (!CanUseScrollNow(player, scrollSpellId))
+            return true;
+
+        Item* target = ValidateTargetItem(player, item, scrollSpellId, targets);
+        if (!target)
+            return true;
+
+        auto itr = LegacyToAwakenedMap.find(target->GetEntry());
+        if (itr == LegacyToAwakenedMap.end())
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 가능한 구작 전설 무기가 아닙니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        uint32 awakenedEntry = itr->second;
+        if (!sObjectMgr->GetItemTemplate(awakenedEntry))
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 아이템 정보를 찾을 수 없습니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        ItemPosCountVec dest;
+        InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, awakenedEntry, 1);
+        if (msg != EQUIP_ERR_OK)
+        {
+            player->SendEquipError(msg, nullptr, nullptr, awakenedEntry);
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        std::string oldLink = BuildItemLink(player, target);
+
+        Item* newItem = player->StoreNewItem(dest, awakenedEntry, true);
+        if (!newItem)
+        {
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 아이템 생성에 실패했습니다.");
+            ReleaseItemUseLock(player, scrollSpellId);
+            return true;
+        }
+
+        // Ensure 0/6 upgrade path is initialized immediately on the newly created item
+        if (!newItem->GetDynamicUInt32Value(ITEM_DYNAMIC_MODIFIERS, ITEM_MODIFIER_INDEX_UPGRADE))
+            if (uint32 upgradeId = GetUpgradeId(awakenedEntry))
+                newItem->SetDynamicModifier(ITEM_MODIFIER_INDEX_UPGRADE, upgradeId, player);
+
+        player->SendNewItem(newItem, 1, true, true);
+        player->DestroyItem(target->GetBagSlot(), target->GetSlot(), true);
+
+        uint32 consumeCount = 1;
+        player->DestroyItemCount(item, consumeCount, true);
+        player->SaveToDB();
+
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cffff8000[전설 각성]|r %s -> %s 각성 완료! (기본 ilvl 600, 0/6~6/6 업그레이드 가능)",
+            oldLink.c_str(),
+            BuildItemLink(player, newItem, awakenedEntry).c_str());
+
+        ReleaseItemUseLock(player, scrollSpellId);
+        return true;
+    }
+};
+
+void AddSC_custom_item_upgrade()
+{
+    new item_scroll_upgrade_1();
+    new item_scroll_upgrade_max();
+    new item_scroll_awaken_legendary();
+}

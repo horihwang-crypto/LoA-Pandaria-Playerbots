@@ -443,8 +443,110 @@ bool GetQuestRewardItemCountFromPackage(uint32 itemid, uint32 package, uint32& c
     return false;
 }
 
+bool IsItemEligibleForCustomUpgrade(ItemTemplate const* proto)
+{
+    if (!proto)
+        return false;
+
+    if (proto->Class != ITEM_CLASS_WEAPON && proto->Class != ITEM_CLASS_ARMOR)
+        return false;
+
+    uint32 minQuality = sWorld->getIntConfig(CONFIG_CUSTOM_ITEM_UPGRADE_ALL_MIN_QUALITY);
+    if (proto->Quality < minQuality || proto->Quality > ITEM_QUALITY_ARTIFACT)
+        return false;
+
+    // Exclude heirlooms and scaling items
+    if (proto->ScalingStatDistribution != 0)
+        return false;
+
+    switch (proto->InventoryType)
+    {
+        case INVTYPE_NON_EQUIP:
+        case INVTYPE_BAG:
+        case INVTYPE_BODY:
+        case INVTYPE_TABARD:
+        case INVTYPE_AMMO:
+        case INVTYPE_QUIVER:
+        case INVTYPE_RELIC:
+            return false;
+        default:
+            break;
+    }
+
+    return true;
+}
+
+ItemUpgradeEntry const* GetNextItemUpgradeEntry(uint32 currentUpgradeId)
+{
+    if (!currentUpgradeId)
+        return nullptr;
+
+    for (uint32 i = 0; i < sItemUpgradeStore.GetNumRows(); ++i)
+    {
+        if (ItemUpgradeEntry const* entry = sItemUpgradeStore.LookupEntry(i))
+            if (entry->PrevItemUpgradeID == currentUpgradeId)
+                return entry;
+    }
+    return nullptr;
+}
+
+ItemUpgradeEntry const* GetMaxItemUpgradeEntry(uint32 startUpgradeId)
+{
+    ItemUpgradeEntry const* current = sItemUpgradeStore.LookupEntry(startUpgradeId);
+    if (!current)
+        return nullptr;
+
+    // Guard against unexpected cycles in DB2
+    for (uint32 step = 0; step < 32; ++step)
+    {
+        ItemUpgradeEntry const* next = GetNextItemUpgradeEntry(current->ID);
+        if (!next)
+            break;
+        current = next;
+    }
+    return current;
+}
+
+uint32 MapUpgradeIdToCustomPath(uint32 currentUpgradeId, uint32 baseUpgradeId)
+{
+    ItemUpgradeEntry const* baseEntry = sItemUpgradeStore.LookupEntry(baseUpgradeId);
+    if (!baseEntry)
+        return currentUpgradeId;
+
+    ItemUpgradeEntry const* curEntry = sItemUpgradeStore.LookupEntry(currentUpgradeId);
+    if (!curEntry)
+        return baseUpgradeId;
+
+    if (curEntry->ItemUpgradePathID == baseEntry->ItemUpgradePathID)
+        return currentUpgradeId;
+
+    uint32 targetBonus = curEntry->ItemLevelBonus;
+    ItemUpgradeEntry const* best = baseEntry;
+    ItemUpgradeEntry const* iter = baseEntry;
+    for (uint32 step = 0; step < 32 && iter; ++step)
+    {
+        if (iter->ItemLevelBonus <= targetBonus && iter->ItemLevelBonus >= best->ItemLevelBonus)
+            best = iter;
+        iter = GetNextItemUpgradeEntry(iter->ID);
+    }
+    return best->ID;
+}
+
 uint32 GetUpgradeId(uint32 itemId)
 {
+    if (sWorld->getBoolConfig(CONFIG_CUSTOM_ITEM_UPGRADE_ALL_ENABLE))
+    {
+        if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+        {
+            if (IsItemEligibleForCustomUpgrade(proto))
+            {
+                uint32 baseId = sWorld->getIntConfig(CONFIG_CUSTOM_ITEM_UPGRADE_ALL_BASE_ID);
+                if (sItemUpgradeStore.LookupEntry(baseId))
+                    return baseId;
+            }
+        }
+    }
+
     auto it = sItemUpgradeIdMap.find(itemId);
     if (it == sItemUpgradeIdMap.end())
         return 0;

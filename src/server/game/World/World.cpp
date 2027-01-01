@@ -1602,6 +1602,11 @@ void World::LoadConfigSettings(bool reload)
 #endif    
     // Loading of Locales
     m_bool_configs[CONFIG_LOAD_LOCALES] = sConfigMgr->GetBoolDefault("Load.Locales", true);
+
+    // Custom: extend Blizzard item upgrade system (0/6 ~ 6/6) to all eligible gear
+    m_bool_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_ENABLE] = sConfigMgr->GetBoolDefault("Custom.ItemUpgradeAll.Enable", true);
+    m_int_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_MIN_QUALITY] = sConfigMgr->GetIntDefault("Custom.ItemUpgradeAll.MinQuality", ITEM_QUALITY_UNCOMMON);
+    m_int_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_BASE_ID] = sConfigMgr->GetIntDefault("Custom.ItemUpgradeAll.BaseUpgradeId", 494);
     // call ScriptMgr if we're reloading the configuration
     if (reload)
     {

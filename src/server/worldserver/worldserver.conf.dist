@@ -5371,3 +5371,28 @@ Load.Locales = 1
 
 #
 ###################################################################################################
+
+###################################################################################################
+# CUSTOM ITEM UPGRADE ALL (0/6 ~ 6/6)
+#
+#    Custom.ItemUpgradeAll.Enable
+#        Description: Enable Blizzard item upgrade path (default 494: 0/6 ~ 6/6, +24 ilvl)
+#                     on all eligible weapons/armor excluding heirlooms, shirts, and tabards.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+Custom.ItemUpgradeAll.Enable = 1
+
+#    Custom.ItemUpgradeAll.MinQuality
+#        Description: Minimum item quality (2=Uncommon, 3=Rare, 4=Epic, 5=Legendary).
+#        Default:     2
+
+Custom.ItemUpgradeAll.MinQuality = 2
+
+#    Custom.ItemUpgradeAll.BaseUpgradeId
+#        Description: Starting ItemUpgrade.db2 ID for eligible gear (494 = Path 125, 0/6 ~ 6/6).
+#        Default:     494
+
+Custom.ItemUpgradeAll.BaseUpgradeId = 494
+
+###################################################################################################

@@ -75,7 +75,13 @@ namespace db2
     BattlePetAbilities const* GetAbilitiesForPetSpecies(uint32 speciesId);
 }
 
+struct ItemTemplate;
+
 bool GetQuestRewardItemCountFromPackage(uint32 itemid, uint32 package, uint32& count);
+bool IsItemEligibleForCustomUpgrade(ItemTemplate const* proto);
+uint32 MapUpgradeIdToCustomPath(uint32 currentUpgradeId, uint32 baseUpgradeId);
+ItemUpgradeEntry const* GetNextItemUpgradeEntry(uint32 currentUpgradeId);
+ItemUpgradeEntry const* GetMaxItemUpgradeEntry(uint32 startUpgradeId);
 uint32 GetUpgradeId(uint32 itemId);
 bool IsMountCanBeAllowedForPlayer(uint32 spellId, uint32 raceMask);
 

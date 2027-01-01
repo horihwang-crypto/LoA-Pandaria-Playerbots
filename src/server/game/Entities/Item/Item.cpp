@@ -28,6 +28,7 @@
 #include "ConditionMgr.h"
 #include "Player.h"
 #include "Opcodes.h"
+#include "World.h"
 #include "WorldSession.h"
 #include "DatabaseEnv.h"
 
@@ -533,8 +534,12 @@ bool Item::LoadFromDB(uint32 guid, ObjectGuid ownerGuid, Field* fields, uint32 e
 
     if (uint32 upgradeId = fields[10].GetUInt32())
     {
-        if (GetUpgradeId(GetEntry())) // Check first level upgrade
+        if (uint32 baseUpgradeId = GetUpgradeId(GetEntry())) // Check first level upgrade
+        {
+            if (sWorld->getBoolConfig(CONFIG_CUSTOM_ITEM_UPGRADE_ALL_ENABLE))
+                upgradeId = MapUpgradeIdToCustomPath(upgradeId, baseUpgradeId);
             SetDynamicModifier(ITEM_MODIFIER_INDEX_UPGRADE, upgradeId, nullptr, true);
+        }
     }
     else if (uint32 upgradeId = GetUpgradeId(GetEntry()))
         SetDynamicModifier(ITEM_MODIFIER_INDEX_UPGRADE, upgradeId, nullptr, true);
@@ -1511,7 +1516,7 @@ int32 Item::GetStatValue(uint32 statIndex) const
         itemLevel = GetBaseItemLevel();
 
     int32 val = proto->ItemStat[statIndex].ItemStatValue;
-    if (proto->ItemLevel != itemLevel)
+    if (proto->ItemLevel != itemLevel && proto->ItemStat[statIndex].ItemStatAllocation != 0)
     {
         if (int32 randomPoints = proto->CalculateScalingStatValue(itemLevel))
         {
