@@ -220,10 +220,10 @@ namespace
         }
 
         std::ostringstream rewardText;
-        rewardText << "배틀코인 +" << coinWhole;
+        rewardText << "\xeb\xb0\xb0\xed\x8b\x80\xec\xbd\x94\xec\x9d\xb8 +" << coinWhole;
         for (uint32 itemEntry : droppedItems)
         {
-            GiveRewardItemOrMail(player, itemEntry, "보스 처치 보상", "가방이 가득 차 보스 처치 보상을 우편으로 보내드립니다.");
+            GiveRewardItemOrMail(player, itemEntry, "\xeb\xb3\xb4\xec\x8a\xa4 \xec\xb2\x98\xec\xb9\x98 \xeb\xb3\xb4\xec\x83\x81", "\xea\xb0\x80\xeb\xb0\xa9\xec\x9d\xb4 \xea\xb0\x80\xeb\x93\x9d \xec\xb0\xa8 \xeb\xb3\xb4\xec\x8a\xa4 \xec\xb2\x98\xec\xb9\x98 \xeb\xb3\xb4\xec\x83\x81\xec\x9d\x84 \xec\x9a\xb0\xed\x8e\xb8\xec\x9c\xbc\xeb\xa1\x9c \xeb\xb3\xb4\xeb\x82\xb4\xeb\x93\x9c\xeb\xa6\xbd\xeb\x8b\x88\xeb\x8b\xa4.");
             rewardText << ", " << FormatRewardItemLink(player, itemEntry);
         }
 
@@ -231,8 +231,8 @@ namespace
             player->SaveToDB();
 
         ChatHandler(player->GetSession()).PSendSysMessage(
-            "|cff00ccff[보스 처치 보상]|r %s 처치! %s 획득!",
-            isRaidOrWorld ? "레이드/필드 보스" : "던전 보스",
+            "|cff00ccff[\xeb\xb3\xb4\xec\x8a\xa4 \xec\xb2\x98\xec\xb9\x98 \xeb\xb3\xb4\xec\x83\x81]|r %s \xec\xb2\x98\xec\xb9\x98! %s \xed\x9a\x8d\xeb\x93\x9d!",
+            isRaidOrWorld ? "\xeb\xa0\x88\xec\x9d\xb4\xeb\x93\x9c/\xed\x95\x84\xeb\x93\x9c \xeb\xb3\xb4\xec\x8a\xa4" : "\xeb\x8d\x98\xec\xa0\x84 \xeb\xb3\xb4\xec\x8a\xa4",
             rewardText.str().c_str());
     }
 
@@ -311,7 +311,7 @@ namespace
         {
             ApplyParagonStatPct(player, oldPct, newPct);
             ChatHandler(player->GetSession()).PSendSysMessage(
-                "|cffffd700[정복자 레벨업!]|r 정복자 레벨 %u 달성! (모든 기본 스탯 +%.1f%% 적용)",
+                "|cffffd700[\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90 \xeb\xa0\x88\xeb\xb2\xa8\xec\x97\x85!]|r \xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90 \xeb\xa0\x88\xeb\xb2\xa8 %u \xeb\x8b\xac\xec\x84\xb1! (\xeb\xaa\xa8\xeb\x93\xa0 \xea\xb8\xb0\xeb\xb3\xb8 \xec\x8a\xa4\xed\x83\xaf +%.1f%% \xec\xa0\x81\xec\x9a\xa9)",
                 newLevel, newPct);
         }
 
@@ -364,7 +364,7 @@ public:
         if (level > 0)
         {
             ChatHandler(player->GetSession()).PSendSysMessage(
-                "|cffffd700[정복자]|r 현재 정복자 레벨: %u (모든 기본 스탯 +%.1f%%) | 명령어: !정복자",
+                "|cffffd700[\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90]|r \xed\x98\x84\xec\x9e\xac \xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90 \xeb\xa0\x88\xeb\xb2\xa8: %u (\xeb\xaa\xa8\xeb\x93\xa0 \xea\xb8\xb0\xeb\xb3\xb8 \xec\x8a\xa4\xed\x83\xaf +%.1f%%) | \xeb\xaa\x85\xeb\xa0\xb9\xec\x96\xb4: !\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90",
                 level, newPct);
         }
     }
@@ -428,14 +428,14 @@ public:
         if (!player || !player->GetSession() || player->GetSession()->IsBot())
             return;
 
-        if (msg != "!정복자" && msg != "!paragon")
+        if (msg != "!\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90" && msg != "!paragon")
             return;
 
         msg.clear();
 
         if (!sWorld->getBoolConfig(CONFIG_CUSTOM_PARAGON_ENABLE))
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[정복자]|r 정복자 레벨 시스템이 비활성화되어 있습니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90]|r \xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90 \xeb\xa0\x88\xeb\xb2\xa8 \xec\x8b\x9c\xec\x8a\xa4\xed\x85\x9c\xec\x9d\xb4 \xeb\xb9\x84\xed\x99\x9c\xec\x84\xb1\xed\x99\x94\xeb\x90\x98\xec\x96\xb4 \xec\x9e\x88\xec\x8a\xb5\xeb\x8b\x88\xeb\x8b\xa4.");
             return;
         }
 
@@ -460,7 +460,7 @@ public:
         double progress = (level >= maxLevel || req == 0) ? 100.0 : (double(xp) * 100.0 / double(req));
 
         ChatHandler(player->GetSession()).PSendSysMessage(
-            "|cffffd700[정복자 정보]|r 레벨: %u / %u | 경험치: " UI64FMTD " / " UI64FMTD " (%.1f%%) | 모든 기본 스탯: +%.1f%%",
+            "|cffffd700[\xec\xa0\x95\xeb\xb3\xb5\xec\x9e\x90 \xec\xa0\x95\xeb\xb3\xb4]|r \xeb\xa0\x88\xeb\xb2\xa8: %u / %u | \xea\xb2\xbd\xed\x97\x98\xec\xb9\x98: " UI64FMTD " / " UI64FMTD " (%.1f%%) | \xeb\xaa\xa8\xeb\x93\xa0 \xea\xb8\xb0\xeb\xb3\xb8 \xec\x8a\xa4\xed\x83\xaf: +%.1f%%",
             level, maxLevel, xp, req, progress, pct);
     }
 };

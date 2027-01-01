@@ -27969,12 +27969,12 @@ void Player::StoreLootItem(uint8 lootSlot, Loot* loot, Object* src, AELootResult
                     float roll = frand(0.0f, 100.0f);
                     uint32 steps = 0;
                     char const* tag = nullptr;
-                    if (roll < 0.5f)       { steps = 6; tag = "|cffff8000[신화 티탄벼림 6/6!!]|r"; }
-                    else if (roll < 2.0f)  { steps = 5; tag = "|cffa335ee[티탄벼림 5/6!]|r"; }
-                    else if (roll < 5.0f)  { steps = 4; tag = "|cffa335ee[티탄벼림 4/6!]|r"; }
-                    else if (roll < 11.0f) { steps = 3; tag = "|cff00ff80[전쟁벼림 3/6]|r"; }
-                    else if (roll < 22.0f) { steps = 2; tag = "|cff00ff80[전쟁벼림 2/6]|r"; }
-                    else if (roll < 40.0f) { steps = 1; tag = "|cff00ff80[전쟁벼림 1/6]|r"; }
+                    if (roll < 0.5f)       { steps = 6; tag = "|cffff8000[\xec\x8b\xa0\xed\x99\x94 \xed\x8b\xb0\xed\x83\x84\xeb\xb2\xbc\xeb\xa6\xbc 6/6!!]|r"; }
+                    else if (roll < 2.0f)  { steps = 5; tag = "|cffa335ee[\xed\x8b\xb0\xed\x83\x84\xeb\xb2\xbc\xeb\xa6\xbc 5/6!]|r"; }
+                    else if (roll < 5.0f)  { steps = 4; tag = "|cffa335ee[\xed\x8b\xb0\xed\x83\x84\xeb\xb2\xbc\xeb\xa6\xbc 4/6!]|r"; }
+                    else if (roll < 11.0f) { steps = 3; tag = "|cff00ff80[\xec\xa0\x84\xec\x9f\x81\xeb\xb2\xbc\xeb\xa6\xbc 3/6]|r"; }
+                    else if (roll < 22.0f) { steps = 2; tag = "|cff00ff80[\xec\xa0\x84\xec\x9f\x81\xeb\xb2\xbc\xeb\xa6\xbc 2/6]|r"; }
+                    else if (roll < 40.0f) { steps = 1; tag = "|cff00ff80[\xec\xa0\x84\xec\x9f\x81\xeb\xb2\xbc\xeb\xa6\xbc 1/6]|r"; }
 
                     if (steps > 0)
                     {
@@ -28000,7 +28000,7 @@ void Player::StoreLootItem(uint8 lootSlot, Loot* loot, Object* src, AELootResult
 
                             uint32 color = newitem->GetTemplate()->Quality < MAX_ITEM_QUALITY ? ItemQualityColors[newitem->GetTemplate()->Quality] : 0xffffffff;
                             ChatHandler(GetSession()).PSendSysMessage(
-                                "%s |c%08x|Hitem:%u:0:0:0:0:0:0:0:%u:0:0:0|h[%s]|h|r (아이템 레벨 +%u) 획득!",
+                                "%s |c%08x|Hitem:%u:0:0:0:0:0:0:0:%u:0:0:0|h[%s]|h|r (\xec\x95\x84\xec\x9d\xb4\xed\x85\x9c \xeb\xa0\x88\xeb\xb2\xa8 +%u) \xed\x9a\x8d\xeb\x93\x9d!",
                                 tag, color, newitem->GetEntry(), uint32(GetLevel()), itemName.c_str(), targetEntry->ItemLevelBonus);
                         }
                     }

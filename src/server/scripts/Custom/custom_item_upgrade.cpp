@@ -86,7 +86,7 @@ namespace
     {
         if (player->IsInCombat() || player->InArena() || player->InBattleground())
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 전투 중이거나 전장/투기장에서는 사용할 수 없습니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r \xec\xa0\x84\xed\x88\xac \xec\xa4\x91\xec\x9d\xb4\xea\xb1\xb0\xeb\x82\x98 \xec\xa0\x84\xec\x9e\xa5/\xed\x88\xac\xea\xb8\xb0\xec\x9e\xa5\xec\x97\x90\xec\x84\x9c\xeb\x8a\x94 \xec\x82\xac\xec\x9a\xa9\xed\x95\xa0 \xec\x88\x98 \xec\x97\x86\xec\x8a\xb5\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return false;
         }
@@ -98,14 +98,14 @@ namespace
         Item* target = targets.GetItemTarget();
         if (!target)
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 강화할 장비를 선택해 주세요.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r \xea\xb0\x95\xed\x99\x94\xed\x95\xa0 \xec\x9e\xa5\xeb\xb9\x84\xeb\xa5\xbc \xec\x84\xa0\xed\x83\x9d\xed\x95\xb4 \xec\xa3\xbc\xec\x84\xb8\xec\x9a\x94.");
             ReleaseItemUseLock(player, scrollSpellId);
             return nullptr;
         }
 
         if (target == scrollItem || player->GetItemByGuid(target->GetGUID()) != target)
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 보유 중인 유효한 장비만 선택할 수 있습니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r \xeb\xb3\xb4\xec\x9c\xa0 \xec\xa4\x91\xec\x9d\xb8 \xec\x9c\xa0\xed\x9a\xa8\xed\x95\x9c \xec\x9e\xa5\xeb\xb9\x84\xeb\xa7\x8c \xec\x84\xa0\xed\x83\x9d\xed\x95\xa0 \xec\x88\x98 \xec\x9e\x88\xec\x8a\xb5\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return nullptr;
         }
@@ -151,7 +151,7 @@ namespace
         uint32 baseUpgradeId = GetUpgradeId(target->GetEntry());
         if (!baseUpgradeId || !sItemUpgradeStore.LookupEntry(baseUpgradeId))
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[장비 강화]|r 업그레이드할 수 없는 아이템입니다. (고급 이상 착용 장비 전용, 계승품/셔츠/휘장 제외)");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r \xec\x97\x85\xea\xb7\xb8\xeb\xa0\x88\xec\x9d\xb4\xeb\x93\x9c\xed\x95\xa0 \xec\x88\x98 \xec\x97\x86\xeb\x8a\x94 \xec\x95\x84\xec\x9d\xb4\xed\x85\x9c\xec\x9e\x85\xeb\x8b\x88\xeb\x8b\xa4. (\xea\xb3\xa0\xea\xb8\x89 \xec\x9d\xb4\xec\x83\x81 \xec\xb0\xa9\xec\x9a\xa9 \xec\x9e\xa5\xeb\xb9\x84 \xec\xa0\x84\xec\x9a\xa9, \xea\xb3\x84\xec\x8a\xb9\xed\x92\x88/\xec\x85\x94\xec\xb8\xa0/\xed\x9c\x98\xec\x9e\xa5 \xec\xa0\x9c\xec\x99\xb8)");
             ReleaseItemUseLock(player, scrollSpellId);
             return true;
         }
@@ -168,7 +168,7 @@ namespace
 
         if (!targetEntry || targetEntry->ID == curUpgradeId)
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffffff00[장비 강화]|r 이미 최대 업그레이드 단계에 도달한 장비입니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffffff00[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r \xec\x9d\xb4\xeb\xaf\xb8 \xec\xb5\x9c\xeb\x8c\x80 \xec\x97\x85\xea\xb7\xb8\xeb\xa0\x88\xec\x9d\xb4\xeb\x93\x9c \xeb\x8b\xa8\xea\xb3\x84\xec\x97\x90 \xeb\x8f\x84\xeb\x8b\xac\xed\x95\x9c \xec\x9e\xa5\xeb\xb9\x84\xec\x9e\x85\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return true;
         }
@@ -185,7 +185,7 @@ namespace
             maxStep = GetUpgradeStepIndex(maxEntry->ID, baseUpgradeId);
 
         ChatHandler(player->GetSession()).PSendSysMessage(
-            "|cff00ff00[장비 강화]|r %s 강화 성공! (%u/%u 단계, 아이템 레벨 +%u)",
+            "|cff00ff00[\xec\x9e\xa5\xeb\xb9\x84 \xea\xb0\x95\xed\x99\x94]|r %s \xea\xb0\x95\xed\x99\x94 \xec\x84\xb1\xea\xb3\xb5! (%u/%u \xeb\x8b\xa8\xea\xb3\x84, \xec\x95\x84\xec\x9d\xb4\xed\x85\x9c \xeb\xa0\x88\xeb\xb2\xa8 +%u)",
             BuildItemLink(player, target).c_str(),
             stepNow,
             maxStep,
@@ -237,7 +237,7 @@ public:
         auto itr = LegacyToAwakenedMap.find(target->GetEntry());
         if (itr == LegacyToAwakenedMap.end())
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 가능한 구작 전설 무기가 아닙니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\xa0\x84\xec\x84\xa4 \xea\xb0\x81\xec\x84\xb1]|r \xea\xb0\x81\xec\x84\xb1 \xea\xb0\x80\xeb\x8a\xa5\xed\x95\x9c \xea\xb5\xac\xec\x9e\x91 \xec\xa0\x84\xec\x84\xa4 \xeb\xac\xb4\xea\xb8\xb0\xea\xb0\x80 \xec\x95\x84\xeb\x8b\x99\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return true;
         }
@@ -245,7 +245,7 @@ public:
         uint32 awakenedEntry = itr->second;
         if (!sObjectMgr->GetItemTemplate(awakenedEntry))
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 아이템 정보를 찾을 수 없습니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\xa0\x84\xec\x84\xa4 \xea\xb0\x81\xec\x84\xb1]|r \xea\xb0\x81\xec\x84\xb1 \xec\x95\x84\xec\x9d\xb4\xed\x85\x9c \xec\xa0\x95\xeb\xb3\xb4\xeb\xa5\xbc \xec\xb0\xbe\xec\x9d\x84 \xec\x88\x98 \xec\x97\x86\xec\x8a\xb5\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return true;
         }
@@ -264,7 +264,7 @@ public:
         Item* newItem = player->StoreNewItem(dest, awakenedEntry, true);
         if (!newItem)
         {
-            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[전설 각성]|r 각성 아이템 생성에 실패했습니다.");
+            ChatHandler(player->GetSession()).SendSysMessage("|cffff4040[\xec\xa0\x84\xec\x84\xa4 \xea\xb0\x81\xec\x84\xb1]|r \xea\xb0\x81\xec\x84\xb1 \xec\x95\x84\xec\x9d\xb4\xed\x85\x9c \xec\x83\x9d\xec\x84\xb1\xec\x97\x90 \xec\x8b\xa4\xed\x8c\xa8\xed\x96\x88\xec\x8a\xb5\xeb\x8b\x88\xeb\x8b\xa4.");
             ReleaseItemUseLock(player, scrollSpellId);
             return true;
         }
@@ -282,7 +282,7 @@ public:
         player->SaveToDB();
 
         ChatHandler(player->GetSession()).PSendSysMessage(
-            "|cffff8000[전설 각성]|r %s -> %s 각성 완료! (기본 ilvl 600, 0/6~6/6 업그레이드 가능)",
+            "|cffff8000[\xec\xa0\x84\xec\x84\xa4 \xea\xb0\x81\xec\x84\xb1]|r %s -> %s \xea\xb0\x81\xec\x84\xb1 \xec\x99\x84\xeb\xa3\x8c! (\xea\xb8\xb0\xeb\xb3\xb8 ilvl 600, 0/6~6/6 \xec\x97\x85\xea\xb7\xb8\xeb\xa0\x88\xec\x9d\xb4\xeb\x93\x9c \xea\xb0\x80\xeb\x8a\xa5)",
             oldLink.c_str(),
             BuildItemLink(player, newItem, awakenedEntry).c_str());
 
