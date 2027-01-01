@@ -16446,7 +16446,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss, SpellInfo const* spellInfo)
             victim->ToPlayer()->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_PLAYER, 1, ToPlayer()->GetTeam());
     }
 
-    // Hook for OnPVPKill Event
+    // Hook for OnPVPKill / OnCreatureKill Event (credit pet/guardian kills to owner player)
     if (Player* killerPlr = ToPlayer())
     {
         if (Player* killedPlr = victim->ToPlayer())
@@ -16458,6 +16458,11 @@ void Unit::Kill(Unit* victim, bool durabilityLoss, SpellInfo const* spellInfo)
     {
         if (Player* killed = victim->ToPlayer())
             sScriptMgr->OnPlayerKilledByCreature(killerCre, killed);
+        else if (Creature* killedCre = victim->ToCreature())
+        {
+            if (Player* ownerPlr = GetCharmerOrOwnerPlayerOrPlayerItself())
+                sScriptMgr->OnCreatureKill(ownerPlr, killedCre);
+        }
     }
 }
 

@@ -27959,6 +27959,55 @@ void Player::StoreLootItem(uint8 lootSlot, Loot* loot, Object* src, AELootResult
     {
         Item* newitem = StoreNewItem(dest, item->itemid, true, item->randomPropertyId, item->GetAllowedLooters());
 
+        // Custom: random Warforged/Titanforged upgrade rank (1/6 ~ 6/6) on eligible looted gear
+        if (newitem && sWorld->getBoolConfig(CONFIG_CUSTOM_LOOT_RANDOM_UPGRADE_ENABLE) && GetSession() && !GetSession()->IsBot())
+        {
+            if (IsItemEligibleForCustomUpgrade(newitem->GetTemplate()))
+            {
+                if (uint32 baseUpgradeId = GetUpgradeId(newitem->GetEntry()))
+                {
+                    float roll = frand(0.0f, 100.0f);
+                    uint32 steps = 0;
+                    char const* tag = nullptr;
+                    if (roll < 0.5f)       { steps = 6; tag = "|cffff8000[신화 티탄벼림 6/6!!]|r"; }
+                    else if (roll < 2.0f)  { steps = 5; tag = "|cffa335ee[티탄벼림 5/6!]|r"; }
+                    else if (roll < 5.0f)  { steps = 4; tag = "|cffa335ee[티탄벼림 4/6!]|r"; }
+                    else if (roll < 11.0f) { steps = 3; tag = "|cff00ff80[전쟁벼림 3/6]|r"; }
+                    else if (roll < 22.0f) { steps = 2; tag = "|cff00ff80[전쟁벼림 2/6]|r"; }
+                    else if (roll < 40.0f) { steps = 1; tag = "|cff00ff80[전쟁벼림 1/6]|r"; }
+
+                    if (steps > 0)
+                    {
+                        ItemUpgradeEntry const* targetEntry = sItemUpgradeStore.LookupEntry(baseUpgradeId);
+                        for (uint32 s = 0; s < steps && targetEntry; ++s)
+                        {
+                            ItemUpgradeEntry const* next = GetNextItemUpgradeEntry(targetEntry->ID);
+                            if (!next)
+                                break;
+                            targetEntry = next;
+                        }
+                        if (targetEntry && targetEntry->ID != baseUpgradeId)
+                        {
+                            newitem->SetDynamicModifier(ITEM_MODIFIER_INDEX_UPGRADE, targetEntry->ID, this);
+                            newitem->OverrideItemLevel(GetItemLevel(newitem));
+                            newitem->SetState(ITEM_CHANGED, this);
+
+                            std::string itemName = newitem->GetTemplate()->Name1;
+                            int32 locIdx = GetSession()->GetSessionDbLocaleIndex();
+                            if (locIdx >= 0)
+                                if (ItemLocale const* loc = sObjectMgr->GetItemLocale(newitem->GetEntry()))
+                                    ObjectMgr::GetLocaleStringOld(loc->Name, locIdx, itemName);
+
+                            uint32 color = newitem->GetTemplate()->Quality < MAX_ITEM_QUALITY ? ItemQualityColors[newitem->GetTemplate()->Quality] : 0xffffffff;
+                            ChatHandler(GetSession()).PSendSysMessage(
+                                "%s |c%08x|Hitem:%u:0:0:0:0:0:0:0:%u:0:0:0|h[%s]|h|r (아이템 레벨 +%u) 획득!",
+                                tag, color, newitem->GetEntry(), uint32(GetLevel()), itemName.c_str(), targetEntry->ItemLevelBonus);
+                        }
+                    }
+                }
+            }
+        }
+
         if (GetZoneId() == 6757 && newitem->GetTemplate()->Quality == ITEM_QUALITY_EPIC)
             SendDisplayToast(newitem, 0, 0, TOAST_TYPE_ITEM, TOAST_DISPLAY_TYPE_UNK);
 

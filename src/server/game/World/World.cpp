@@ -1607,6 +1607,15 @@ void World::LoadConfigSettings(bool reload)
     m_bool_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_ENABLE] = sConfigMgr->GetBoolDefault("Custom.ItemUpgradeAll.Enable", true);
     m_int_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_MIN_QUALITY] = sConfigMgr->GetIntDefault("Custom.ItemUpgradeAll.MinQuality", ITEM_QUALITY_UNCOMMON);
     m_int_configs[CONFIG_CUSTOM_ITEM_UPGRADE_ALL_BASE_ID] = sConfigMgr->GetIntDefault("Custom.ItemUpgradeAll.BaseUpgradeId", 494);
+
+    // Custom: endgame systems (random loot upgrade, boss rewards, paragon, awakened legendary procs)
+    m_bool_configs[CONFIG_CUSTOM_LOOT_RANDOM_UPGRADE_ENABLE] = sConfigMgr->GetBoolDefault("Custom.LootRandomUpgrade.Enable", true);
+    m_bool_configs[CONFIG_CUSTOM_BOSS_REWARD_ENABLE] = sConfigMgr->GetBoolDefault("Custom.BossReward.Enable", true);
+    m_int_configs[CONFIG_CUSTOM_BOSS_REWARD_MIN_LEVEL] = sConfigMgr->GetIntDefault("Custom.BossReward.MinBossLevel", 80);
+    m_bool_configs[CONFIG_CUSTOM_PARAGON_ENABLE] = sConfigMgr->GetBoolDefault("Custom.Paragon.Enable", true);
+    m_int_configs[CONFIG_CUSTOM_PARAGON_MAX_LEVEL] = sConfigMgr->GetIntDefault("Custom.Paragon.MaxLevel", 200);
+    m_float_configs[CONFIG_CUSTOM_PARAGON_STAT_PCT_PER_LEVEL] = sConfigMgr->GetFloatDefault("Custom.Paragon.StatPctPerLevel", 1.0f);
+    m_bool_configs[CONFIG_CUSTOM_AWAKENED_LEGENDARY_PROC_ENABLE] = sConfigMgr->GetBoolDefault("Custom.AwakenedLegendary.ScaleProcs", true);
     // call ScriptMgr if we're reloading the configuration
     if (reload)
     {

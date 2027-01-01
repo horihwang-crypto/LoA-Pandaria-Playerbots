@@ -5396,3 +5396,14 @@ Custom.ItemUpgradeAll.MinQuality = 2
 Custom.ItemUpgradeAll.BaseUpgradeId = 494
 
 ###################################################################################################
+# CUSTOM ENDGAME SYSTEMS
+###################################################################################################
+Custom.LootRandomUpgrade.Enable = 1
+Custom.BossReward.Enable = 1
+Custom.BossReward.MinBossLevel = 80
+Custom.Paragon.Enable = 1
+Custom.Paragon.MaxLevel = 200
+Custom.Paragon.StatPctPerLevel = 1.0
+Custom.AwakenedLegendary.ScaleProcs = 1
+
+###################################################################################################

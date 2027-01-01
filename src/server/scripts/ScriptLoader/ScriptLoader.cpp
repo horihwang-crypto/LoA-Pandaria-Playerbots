@@ -2185,6 +2185,7 @@ void AddSC_custom_items();
 void AddSC_solocraft_system();
 void AddSC_battle_pay_items();
 void AddSC_custom_item_upgrade();
+void AddSC_custom_endgame_systems();
 
 void AddCustomScripts()
 {
@@ -2201,6 +2202,7 @@ void AddCustomScripts()
 //AddSC_custom_items();
 	AddSC_solocraft_system();
 	AddSC_custom_item_upgrade();
+	AddSC_custom_endgame_systems();
 
 #endif
     AddSC_Anticheat();
